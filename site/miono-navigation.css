@@ -1,0 +1,21 @@
+/* Public Miono site navigation. No JS is required. */
+.miono-header { background: #0b100d; border-bottom: 1px solid rgba(238,244,232,.15); }
+.miono-header .miono-nav { width: min(1120px, calc(100% - 32px)); margin: 0 auto; min-height: 68px; display:flex; flex-flow:row nowrap; align-items:center; justify-content:space-between; gap:18px; }
+.miono-nav a { text-decoration:none; }
+.miono-brand { display:inline-flex; gap:10px; align-items:center; min-height:44px; font-weight:700; white-space:nowrap; }
+.miono-mark { display:grid; place-items:center; flex:none; width:32px; height:32px; border-radius:8px; background:#d4f07d; color:#101610; font-weight:800; }
+.miono-nav-links { display:flex; align-items:center; gap:8px; }
+.miono-nav-links a { display:inline-flex; align-items:center; justify-content:center; min-height:44px; padding:0 12px; border-radius:8px; color:#c9d1c6; font-size:.95rem; font-weight:650; white-space:nowrap; }
+.miono-nav-links a:hover, .miono-nav-links a[aria-current="page"] { color:#f1f2e9; background:#1c291e; }
+.miono-nav-links .miono-contact { background:#d4f07d; color:#101610; }
+.miono-nav-links .miono-contact:hover { background:#e0f5a6; color:#101610; }
+.miono-nav a:focus-visible, .miono-footer a:focus-visible { outline:2px solid #d4f07d; outline-offset:3px; }
+.miono-footer { max-width:1120px; }
+.miono-footer-links { display:flex; flex-wrap:wrap; column-gap:18px; row-gap:2px; }
+.miono-footer-links a { display:inline-flex; align-items:center; min-height:44px; text-decoration:underline; text-underline-offset:3px; }
+@media (max-width:500px) {
+ .miono-header { position:static; }
+ .miono-header .miono-nav { display:grid; grid-template-columns:minmax(0,1fr); gap:4px; padding:6px 0 10px; }
+ .miono-nav-links { display:grid; grid-template-columns:1fr 1fr 1.25fr; gap:8px; }
+ .miono-nav-links a { padding:0 6px; }
+}
