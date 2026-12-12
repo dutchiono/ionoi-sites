@@ -35,9 +35,9 @@ footer{border-top:1px solid var(--line);padding:18px 0 28px;overflow-wrap:anywhe
 <main class="wrap">
 <div class="hero"><div><p class="kicker">Android home-screen widget</p><h1>Control HUD</h1>
 <p class="lead">See which site failed, what changed in your repos, and how much Codex quota you have left. Start with just a watchlist, or add your own server for the rest.</p>
-<div class="actions"><a class="btn primary" href="./control-hud-1.0.apk" download>Download Android APK</a>
+<div class="actions"><a class="btn primary" href="./control-hud-1.1.apk" download>Download Android APK</a>
 <a class="btn" href="https://github.com/dutchiono/control-hud">Source &amp; setup files</a></div>
-<small>Version 1.0 · Android 8.0+ · No account required for public site and repo checks</small></div>
+<small>Version 1.1 · Android 8.0+ · No account required for public site and repo checks</small></div>
 <div class="sample" aria-label="Illustrative widget preview"><p class="mini">Example widget · not live data</p>
 <p class="label">Overview &nbsp; AI &nbsp; Work</p><p class="fail">Client site · HTTP 503 · failing 8 min</p><p>Other sites up · Checked 2 min ago</p><hr style="border:0;border-top:1px solid var(--line);margin:12px 0">
 <p class="label">Codex · Work account</p><p>5-hour · 42% left · resets in 2h</p><div class="track"><span style="width:42%"></span></div>
@@ -49,11 +49,13 @@ footer{border-top:1px solid var(--line);padding:18px 0 28px;overflow-wrap:anywhe
 </ol></section>
 <section id="ai"><h2>AI connections, explained</h2><p class="muted">A quota, a bill, and an agent’s status are different things. Control HUD shows the source for each and doesn’t turn missing data into a percentage.</p>
 <div class="grid"><article><h3>OpenAI Codex</h3><p>Run the included bridge with the official Codex CLI. Import your bridge setup in the app, then approve each account on OpenAI’s device page. The widget shows the real 5-hour and weekly readings your bridge receives, with resets.</p></article>
-<article><h3>Claude, Grok, and Hermes</h3><p>Adapters are in development. The current APK supports Codex account quotas, but it does not sign into Claude or Grok subscriptions or report Hermes jobs.</p></article>
-</div><a href="https://github.com/dutchiono/control-hud/tree/main/server">Open the self-hosting guide →</a></section>
+<article><h3>Claude</h3><p>Connect the official Claude Code status-line export for supported 5-hour and 7-day quota windows. Optionally report the previous UTC day’s team API token totals. Those are separate from plan quota.</p></article>
+<article><h3>Grok / xAI</h3><p>Connect an xAI API key on your server to check that it can list available language models. It does not make paid generation calls or report remaining Grok subscription usage.</p></article>
+<article><h3>Hermes Agent</h3><p>Point the adapter at your Hermes loopback health endpoint to see if its gateway is reachable. It doesn’t read chats, count agents, or restart services.</p></article>
+</div><a href="https://github.com/dutchiono/control-hud/tree/main/server">Open the self-hosting guide →</a> · <a href="https://github.com/dutchiono/control-hud/tree/main/server/providers">Configure Claude, Grok or Hermes →</a></section>
 <section><h2>Before installing</h2>
 <details><summary>Does it connect to the publisher’s server?</summary><p>No. It starts with an empty watchlist and no configured server. Public sites are checked from your phone. Optional private readings only come from the HTTPS origins you set up.</p></details>
 <details><summary>Where do provider credentials go?</summary><p>Keep provider credentials on your own server. The phone stores separately scoped feed and bridge tokens using Android Keystore. Never put setup files, tokens or session cookies in a public repo.</p></details>
 <details><summary>Why does a reading say stale or unavailable?</summary><p>Android decides when widgets get background time. Your host decides when to publish a new observation. A successful sync doesn’t make an old observation new. Use Refresh to request a check.</p></details></section>
-</main><footer><div class="wrap"><small>APK SHA-256: <code>d16b179c01a052f5c80b0f93e95d686ce7a671556dc2decaf944cde00949e159</code></small></div></footer>
+</main><footer><div class="wrap"><small>APK SHA-256: <code>c0c56fff7cda8172fdb1d37f09351d3b27207b4c83b49de8b11372cd3e169ff3</code></small></div></footer>
 </body></html>
