@@ -3,38 +3,57 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Control HUD, a configurable Android widget for your own sites, repos, and self-hosted server.">
-<title>Control HUD · Android</title>
+<meta name="description" content="Set up Control HUD, the Android home-screen dashboard for sites, GitHub projects, and AI usage with your own server.">
+<title>Control HUD — Android widget and setup guide</title>
 <style>
-:root{color-scheme:dark;--page:#0c1215;--paper:#141e21;--text:#f0f7f1;--muted:#b0c3bd;--mint:#a6f5c6;--line:#354942;--amber:#ffc68a}
-*{box-sizing:border-box}body{margin:0;background:var(--page);color:var(--text);font:16px/1.5 system-ui,sans-serif}
-main{max-width:950px;margin:auto;padding:clamp(24px,6vw,68px) clamp(18px,5vw,42px)}
-.mono,.badge{font:700 .75rem/1.4 ui-monospace,monospace;letter-spacing:.09em;text-transform:uppercase}
-.mono{color:var(--mint)}header{padding-bottom:34px;border-bottom:1px solid var(--line)} h1{font-size:clamp(3.5rem,11vw,7rem);letter-spacing:-.085em;line-height:.86;margin:.25em 0 .28em}
-.lead{font-size:clamp(1.1rem,3vw,1.42rem);color:var(--muted);max-width:29em;margin:0 0 1.2em}
-.actions{display:flex;flex-wrap:wrap;gap:10px}a{color:var(--mint);text-underline-offset:.2em}
-.button{display:inline-flex;align-items:center;gap:.45em;border:1px solid var(--line);border-radius:10px;padding:.76em 1.05em;text-decoration:none;font-weight:700}
-.primary{color:var(--page);background:var(--mint);border-color:var(--mint)}
-a:focus-visible{outline:2px solid var(--amber);outline-offset:4px}small{color:var(--muted)}
-section{margin-top:26px}.detail{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-article{border:1px solid var(--line);background:var(--paper);border-radius:15px;padding:17px 20px}
-h2{font-size:1.22rem;margin:.1em 0 .3em}p{margin:0 0 .5em}article p,ol{color:var(--muted)}
-code{overflow-wrap:anywhere}li+li{margin-top:.3em}footer{margin-top:32px;color:var(--muted)}
-@media(max-width:560px){.detail{grid-template-columns:1fr}}
+:root{color-scheme:dark;--bg:#0e1516;--panel:#152022;--fg:#edf6ee;--muted:#b7c9c3;--mint:#a6f5c6;--line:#3b514b;--amber:#ffcf9c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.55 system-ui,sans-serif}
+a{color:var(--mint);text-underline-offset:.21em}a:focus-visible{outline:2px solid var(--amber);outline-offset:4px}
+.wrap{max-width:1000px;margin:auto;padding:0 clamp(17px,5vw,43px)}
+header{border-bottom:1px solid var(--line);padding:14px 0}nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{font-weight:800;letter-spacing:-.025em}.navlinks{display:flex;gap:18px;flex-wrap:wrap}.navlinks a{font-size:.9rem}
+.hero{display:grid;grid-template-columns:1.25fr 1fr;gap:28px;align-items:center;padding:42px 0 32px}
+.kicker,.mini{font:700 .76rem/1.35 ui-monospace,monospace;letter-spacing:.085em;text-transform:uppercase;color:var(--mint)}
+h1{font-size:clamp(2.9rem,7.2vw,5.8rem);letter-spacing:-.075em;line-height:.95;margin:.16em 0 .27em}h2{font-size:1.72rem;letter-spacing:-.045em;line-height:1.12;margin:0 0 .55em}
+h3{font-size:1.12rem;margin:0 0 .27em}p{margin:0 0 .8em}.lead{font-size:1.14rem;max-width:35em}.lead,small,.muted{color:var(--muted)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 9px}.btn{padding:.68em .91em;border-radius:9px;border:1px solid var(--line);text-decoration:none;font-weight:750}
+.primary{background:var(--mint);border-color:var(--mint);color:var(--bg)}
+.sample{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;color:var(--muted);overflow-wrap:anywhere}.sample p{margin:.2em 0}
+.sample .label{color:var(--fg);font-weight:700}.fail{color:var(--amber)}.track{height:5px;border-radius:20px;background:var(--line);margin:4px 0 11px}.track>span{display:block;background:var(--mint);height:100%;border-radius:20px}
+section{border-top:1px solid var(--line);padding:26px 0}.steps{list-style:none;counter-reset:step;padding:0;margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.steps li,.grid article{border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:14px;min-width:0;overflow-wrap:anywhere}
+.steps li:before{counter-increment:step;content:"0" counter(step);font:700 .85rem ui-monospace,monospace;color:var(--mint)}
+.steps strong{display:block;margin:4px 0;color:var(--fg)}.steps p,.grid p{color:var(--muted);font-size:.96rem;margin:0}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:17px 0}
+details{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:11px 14px;margin:.5em 0}summary{cursor:pointer;font-weight:720}details p{margin:.63em 0 .2em;color:var(--muted)}
+footer{border-top:1px solid var(--line);padding:18px 0 28px;overflow-wrap:anywhere}
+@media(max-width:680px){.hero,.steps,.grid{grid-template-columns:1fr}.hero{padding-top:29px}.sample{max-width:480px}}
 </style>
 </head>
-<body><main>
-<header><p class="mono">Android • Community edition</p><h1>Control HUD</h1>
-<p class="lead">Your sites, repos, and server at a glance. A home-screen widget that starts with an empty watchlist.</p>
-<nav class="actions" aria-label="Downloads and source"><a class="button primary" href="./control-hud-1.0.apk" download>Download Android APK ↓</a>
-<a class="button" href="https://github.com/dutchiono/control-hud">View GitHub repo ↗</a></nav>
-<p><small>Android 8.0 or newer. Install only from a source you trust.</small></p>
-</header>
-<section class="detail" aria-label="Features">
-<article><span class="mono">01 / Watch</span><h2>Your sites and repos</h2><p>Add websites and public GitHub repos you care about. See failed checks and recent commits without a server setup.</p></article>
-<article><span class="mono">02 / Connect</span><h2>Your own server</h2><p>Connect a compatible HTTPS feed for extra status. No account, target, or server is configured for you.</p></article>
-</section>
-<section><h2>Get started</h2><ol><li>Install and open Control HUD.</li><li>Add your first site or repo in Settings. For an optional server connection, follow the <a href="https://github.com/dutchiono/control-hud#readme">setup guide</a>.</li><li>Long-press your Android home screen and add the widget.</li></ol></section>
-<footer><small>Community edition. No shared credentials or private update channel. APK SHA-256: <code>d16b179c01a052f5c80b0f93e95d686ce7a671556dc2decaf944cde00949e159</code></small></footer>
-</main></body>
-</html>
+<body><header><nav class="wrap" aria-label="Main"><span class="brand">Control HUD</span>
+<div class="navlinks"><a href="#set-up">Setup</a><a href="#ai">AI connections</a><a href="https://github.com/dutchiono/control-hud">GitHub</a></div></nav></header>
+<main class="wrap">
+<div class="hero"><div><p class="kicker">Android home-screen widget</p><h1>Control HUD</h1>
+<p class="lead">See which site failed, what changed in your repos, and how much Codex quota you have left. Start with just a watchlist, or add your own server for the rest.</p>
+<div class="actions"><a class="btn primary" href="./control-hud-1.0.apk" download>Download Android APK</a>
+<a class="btn" href="https://github.com/dutchiono/control-hud">Source &amp; setup files</a></div>
+<small>Version 1.0 · Android 8.0+ · No account required for public site and repo checks</small></div>
+<div class="sample" aria-label="Illustrative widget preview"><p class="mini">Example widget · not live data</p>
+<p class="label">Overview &nbsp; AI &nbsp; Work</p><p class="fail">Client site · HTTP 503 · failing 8 min</p><p>Other sites up · Checked 2 min ago</p><hr style="border:0;border-top:1px solid var(--line);margin:12px 0">
+<p class="label">Codex · Work account</p><p>5-hour · 42% left · resets in 2h</p><div class="track"><span style="width:42%"></span></div>
+<p>Weekly · 73% left · resets Fri</p><div class="track"><span style="width:73%"></span></div></div></div>
+<section id="set-up"><h2>Three ways to use it</h2><ol class="steps">
+<li><strong>Watch sites and repos</strong><p>Install the APK. Open Settings → Add a website or Add a GitHub repository, then long-press your home screen to add the widget. Public checks run from your phone.</p></li>
+<li><strong>Connect your own server</strong><p>Run the included read-only feed. Enter your HTTPS origin and a feed token in Settings → Server. It can report server health, work items and verified deploys.</p></li>
+<li><strong>Add AI data</strong><p>Run the Codex bridge for signed-in quota windows, or publish provider status through your own feed. The download starts with no server or accounts filled in.</p></li>
+</ol></section>
+<section id="ai"><h2>AI connections, explained</h2><p class="muted">A quota, a bill, and an agent’s status are different things. Control HUD shows the source for each and doesn’t turn missing data into a percentage.</p>
+<div class="grid"><article><h3>OpenAI Codex</h3><p>Run the included bridge with the official Codex CLI. Import your bridge setup in the app, then approve each account on OpenAI’s device page. The widget shows the real 5-hour and weekly readings your bridge receives, with resets.</p></article>
+<article><h3>Claude, Grok, and Hermes</h3><p>Adapters are in development. The current APK supports Codex account quotas, but it does not sign into Claude or Grok subscriptions or report Hermes jobs.</p></article>
+</div><a href="https://github.com/dutchiono/control-hud/tree/main/server">Open the self-hosting guide →</a></section>
+<section><h2>Before installing</h2>
+<details><summary>Does it connect to the publisher’s server?</summary><p>No. It starts with an empty watchlist and no configured server. Public sites are checked from your phone. Optional private readings only come from the HTTPS origins you set up.</p></details>
+<details><summary>Where do provider credentials go?</summary><p>Keep provider credentials on your own server. The phone stores separately scoped feed and bridge tokens using Android Keystore. Never put setup files, tokens or session cookies in a public repo.</p></details>
+<details><summary>Why does a reading say stale or unavailable?</summary><p>Android decides when widgets get background time. Your host decides when to publish a new observation. A successful sync doesn’t make an old observation new. Use Refresh to request a check.</p></details></section>
+</main><footer><div class="wrap"><small>APK SHA-256: <code>d16b179c01a052f5c80b0f93e95d686ce7a671556dc2decaf944cde00949e159</code></small></div></footer>
+</body></html>
