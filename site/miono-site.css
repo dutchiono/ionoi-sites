@@ -14,7 +14,7 @@ a:hover { color: var(--accent); }
 .miono-header { border-bottom: 1px solid var(--line); }
 .miono-nav { display: flex; min-height: 68px; justify-content: space-between; align-items: center; gap: 1rem; }
 .miono-nav a, .button, .btn, .pricing-cta { text-decoration: none; }
-.miono-brand, .miono-nav-links, .actions, .miono-footer-links, .page-links { display: flex; align-items: center; gap: .65rem; }
+.miono-brand, .miono-nav-links, .actions, .page-links { display: flex; align-items: center; gap: .65rem; }
 .miono-brand { min-height: 44px; font-size: 1rem; font-weight: 750; white-space: nowrap; }
 .miono-mark { display: grid; width: 2rem; height: 2rem; place-items: center; border-radius: .45rem; background: var(--accent); color: var(--bg); }
 .miono-nav-links a, .button, .btn, .pricing-cta {
@@ -22,7 +22,7 @@ a:hover { color: var(--accent); }
   border-radius: .45rem; font-size: .95rem; line-height: 1.25; font-weight: 700; white-space: nowrap;
 }
 .miono-nav-links a { padding-inline: .85rem; color: var(--muted); }
-.miono-nav-links a[aria-current="page"], .miono-nav-links a:hover { color: var(--text); background: var(--panel); }
+.miono-nav-links a[aria-current], .miono-nav-links a:hover { color: var(--text); background: var(--panel); }
 .miono-nav-links .miono-contact, .button.primary, .btn.primary, .pricing-cta { background: var(--accent); color: var(--bg); }
 .miono-nav-links .miono-contact:hover, .button.primary:hover, .btn.primary:hover, .pricing-cta:hover { background: #e2f6af; color: var(--bg); }
 .button, .btn { border: 1px solid var(--line); }
@@ -65,15 +65,13 @@ details p { margin-top: .55rem; color: var(--muted); }
 summary { cursor: pointer; font-weight: 700; }
 .checksum { color: var(--muted); overflow-wrap: anywhere; }
 .miono-footer { border-top: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; gap: .7rem 1.4rem; padding-block: .85rem 1.25rem; color: var(--muted); font-size: .88rem; }
-.miono-footer-links { flex-wrap: wrap; column-gap: 1.05rem; row-gap: 0; }
-.miono-footer-links a { display: inline-flex; min-height: 44px; align-items: center; }
 @media (max-width: 680px) {
   .hero-pair, .grid, .shelf, .pricing-details, .steps { grid-template-columns: 1fr; }
-  .miono-footer { align-items: flex-start; flex-direction: column; }
 }
-@media (max-width: 460px) {
+@media (max-width: 720px) {
   .miono-nav { display: grid; grid-template-columns: minmax(0,1fr); padding-block: .3rem .55rem; gap: .2rem; }
   .miono-brand { justify-self: start; }
-  .miono-nav-links { display: grid; grid-template-columns: 1fr 1fr 1.25fr; gap: .45rem; }
-  .miono-nav-links a { padding-inline: .4rem; }
+  .miono-nav-links { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: .25rem; }
+  .miono-nav-links a { padding-inline: .25rem; font-size: .9rem; }
+  .miono-nav-links .miono-contact { grid-column: span 2; }
 }
