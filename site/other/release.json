@@ -1,7 +1,7 @@
 {
-  "versionCode": 6,
-  "versionName": "0.6",
-  "apkUrl": "https://miono.live/other/miono-control-v6.apk",
-  "sha256": "e6921b8ab538d1a041c601c38341b241f2d2532f3b0899f27d845987374e8daf",
-  "releasedAt": "2026-12-12T05:41:29.668Z"
+  "versionCode": 7,
+  "versionName": "0.7",
+  "apkUrl": "https://miono.live/other/miono-control-v7.apk",
+  "sha256": "20b6c37a0d32863e1a3b5cfb8b7aec1f1dfebf7de69e67269d0b0bcd73047ef2",
+  "releasedAt": "2026-12-12T05:47:12.520Z"
 }
