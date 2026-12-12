@@ -35,17 +35,17 @@ footer{border-top:1px solid var(--line);padding:18px 0 28px;overflow-wrap:anywhe
 <main class="wrap">
 <div class="hero"><div><p class="kicker">Android home-screen widget</p><h1>Control HUD</h1>
 <p class="lead">See which site failed, what changed in your repos, and how much Codex quota you have left. Start with just a watchlist, or add your own server for the rest.</p>
-<div class="actions"><a class="btn primary" href="./control-hud-1.2.apk" download>Download Android APK</a>
+<div class="actions"><a class="btn primary" href="./control-hud-1.3.apk" download>Download Android APK</a>
 <a class="btn" href="https://github.com/dutchiono/control-hud">Source &amp; setup files</a></div>
-<small>Version 1.2 · Android 8.0+ · No account required for public site and repo checks</small></div>
+<small>Version 1.3 · Android 8.0+ · No account required for public site and repo checks</small></div>
 <div class="sample" aria-label="Illustrative widget preview"><p class="mini">Example widget · not live data</p>
 <p class="label">Overview &nbsp; AI &nbsp; Work</p><p class="fail">Client site · HTTP 503 · failing 8 min</p><p>Other sites up · Checked 2 min ago</p><hr style="border:0;border-top:1px solid var(--line);margin:12px 0">
 <p class="label">Codex · Work account</p><p>5-hour · 42% left · resets in 2h</p><div class="track"><span style="width:42%"></span></div>
 <p>Weekly · 73% left · resets Fri</p><div class="track"><span style="width:73%"></span></div></div></div>
 <section id="set-up"><h2>Three ways to use it</h2><ol class="steps">
 <li><strong>Watch sites and repos</strong><p>Install the APK. Open Settings → Add a website or Add a GitHub repository, then long-press your home screen to add the widget. Public checks run from your phone.</p></li>
-<li><strong>Connect your own server</strong><p>Run the included read-only feed. Enter your HTTPS origin and a feed token in Settings → Server. It can report server health, work items and verified deploys.</p></li>
-<li><strong>Add AI data</strong><p>Run the Codex bridge for signed-in quota windows, or publish provider status through your own feed. The download starts with no server or accounts filled in.</p></li>
+<li><strong>Import a private setup file</strong><p>If you own the server, use the <a href="https://github.com/dutchiono/control-hud/blob/main/server/SETUP.md">quick setup helper</a> to generate the file. Choose Settings → Server → Connect → Import setup file. The app checks the feed before saving.</p></li>
+<li><strong>Connect manually</strong><p>Already have an HTTPS feed? Choose Enter address and token. You can host the read-only feed behind an existing proxy, Caddy, or a private VPN. Gateway is optional, and the app starts without any saved server.</p></li>
 </ol></section>
 <p class="wrap" style="padding-left:0;padding-right:0;margin:0 0 20px"><strong>Using Gateway for Agents?</strong> <a href="https://github.com/dutchiono/control-hud/blob/main/server/GATEWAY.md">Follow the Gateway walkthrough</a> to deploy the feed on your own server.</p>
 <section id="ai"><h2>AI connections, explained</h2><p class="muted">A quota, a bill, and an agent’s status are different things. Control HUD shows the source for each and doesn’t turn missing data into a percentage.</p>
@@ -59,5 +59,5 @@ footer{border-top:1px solid var(--line);padding:18px 0 28px;overflow-wrap:anywhe
 <details><summary>Does it connect to the publisher’s server?</summary><p>No. It starts with an empty watchlist and no configured server. Public sites are checked from your phone. Optional private readings only come from the HTTPS origins you set up.</p></details>
 <details><summary>Where do provider credentials go?</summary><p>Keep provider credentials on your own server. The phone stores separately scoped feed and bridge tokens using Android Keystore. Never put setup files, tokens or session cookies in a public repo.</p></details>
 <details><summary>Why does a reading say stale or unavailable?</summary><p>Android decides when widgets get background time. Your host decides when to publish a new observation. A successful sync doesn’t make an old observation new. Use Refresh to request a check.</p></details></section>
-</main><footer><div class="wrap"><small>APK SHA-256: <code>80f65c1f9fdc567452b2e2dab412448b89410497fa845b6cdfddc5c04236158e</code></small></div></footer>
+</main><footer><div class="wrap"><small>APK SHA-256: <code>8a62daf81b800ce5febb90e59669d7762e1893b30f9ebe7a3bf60bee10723871</code></small></div></footer>
 </body></html>
