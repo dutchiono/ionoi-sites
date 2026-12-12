@@ -47,6 +47,7 @@ footer{border-top:1px solid var(--line);padding:18px 0 28px;overflow-wrap:anywhe
 <li><strong>Connect your own server</strong><p>Run the included read-only feed. Enter your HTTPS origin and a feed token in Settings → Server. It can report server health, work items and verified deploys.</p></li>
 <li><strong>Add AI data</strong><p>Run the Codex bridge for signed-in quota windows, or publish provider status through your own feed. The download starts with no server or accounts filled in.</p></li>
 </ol></section>
+<p class="wrap" style="padding-left:0;padding-right:0;margin:0 0 20px"><strong>Using Gateway for Agents?</strong> <a href="https://github.com/dutchiono/control-hud/blob/main/server/GATEWAY.md">Follow the Gateway walkthrough</a> to deploy the feed on your own server.</p>
 <section id="ai"><h2>AI connections, explained</h2><p class="muted">A quota, a bill, and an agent’s status are different things. Control HUD shows the source for each and doesn’t turn missing data into a percentage.</p>
 <div class="grid"><article><h3>OpenAI Codex</h3><p>Run the included bridge with the official Codex CLI. Import your bridge setup in the app, then approve each account on OpenAI’s device page. The widget shows the real 5-hour and weekly readings your bridge receives, with resets.</p></article>
 <article><h3>Claude</h3><p>Connect the official Claude Code status-line export for supported 5-hour and 7-day quota windows. Optionally report the previous UTC day’s team API token totals. Those are separate from plan quota.</p></article>
