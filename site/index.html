@@ -175,16 +175,16 @@
         .section-head, footer { align-items: flex-start; flex-direction: column; }
       }
     </style>
+  <link rel="stylesheet" href="/miono-navigation.css" />
   </head>
   <body>
-    <header>
-      <nav class="shell">
-        <a class="brand" href="/"><span class="mark">M</span><span>Dutch Iono</span></a>
-        <div class="nav-links">
-          <a href="#work">Client work</a>
-          <a href="/jobs-done/">Jobs Done</a>
-          <a href="/projects/">Project terms</a>
-          <a href="/other/">Other</a>
+    <header class="miono-header">
+      <nav class="miono-nav" aria-label="Main navigation">
+        <a class="miono-brand" href="/" aria-current="page"><span class="miono-mark" aria-hidden="true">M</span><span>Dutch Iono</span></a>
+        <div class="miono-nav-links">
+          <a href="/jobs-done/">Work</a>
+          <a href="/projects/">Pricing</a>
+          <a class="miono-contact" href="mailto:miono@agentmail.to?subject=New%20project%20for%20Dutch%20Iono">Talk to me</a>
         </div>
       </nav>
     </header>
@@ -196,7 +196,7 @@
           <p class="lead">I help people turn the workflow they already have into software they want to use. We figure out what’s worth building, then make it work.</p>
           <div class="actions">
             <a class="button primary" href="/jobs-done/">See what I build</a>
-            <a class="button" href="mailto:miono@agentmail.to?subject=Jobs%20Done%20consultation">Talk to Dutch</a>
+            <a class="button" href="mailto:miono@agentmail.to?subject=Jobs%20Done%20consultation">Talk to me</a>
           </div>
         </div>
         <a class="now" href="/jobs-done/#trainerjon">
@@ -209,7 +209,7 @@
         <div class="section-head"><h2>How I work</h2></div>
         <div class="grid">
           <a class="card" href="/jobs-done/"><span class="card-type">Jobs Done</span><h3>Find the right thing to build.</h3><p>Consulting, custom apps, client portals, and internal tools. Start with the part of the job that takes too much time.</p></a>
-          <a class="card" href="/projects/"><span class="card-type">Project terms</span><h3>Know what you’re paying for.</h3><p>See how discovery, build time, and approved additional work are priced.</p></a>
+          <a class="card" href="/projects/"><span class="card-type">Pricing</span><h3>Know what you’re paying for.</h3><p>See how discovery, build time, and approved additional work are priced.</p></a>
         </div>
       </section>
       <section id="family">
@@ -220,6 +220,13 @@
         </div>
       </section>
     </main>
-    <footer class="shell"><span>Dutch Iono · miono.live</span><div><a href="https://github.com/dutchiono">GitHub</a><a href="mailto:miono@agentmail.to">Contact</a></div></footer>
+    <footer class="shell miono-footer">
+      <span>Dutch Iono · Jobs Done</span>
+      <div class="miono-footer-links" aria-label="More from Dutch">
+        <a href="/#family">Family projects</a>
+        <a href="/control-hud/">Control HUD</a>
+        <a href="https://github.com/dutchiono">GitHub</a>
+      </div>
+    </footer>
   </body>
 </html>
