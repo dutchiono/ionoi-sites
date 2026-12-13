@@ -1,7 +1,7 @@
 > [!IMPORTANT]
 > **Consolidation notice (2026-11-14):** The small-business website-template concept from this repository is being integrated into **Jobs Done** rather than maintained as a separate product. A working industry-template preview is now on branch `feature/miono-jobsdone-rebuild-2026-11` of [jobsdone-web](https://github.com/dutchiono/jobsdone-web/pull/2) at `/templates/`.
 >
-> The original roadmap below is retained as historical design documentation. Its unimplemented features (visual editor, payments, publishing, PWA) are **not** being represented as shipped. This repository should remain available until the replacement is deployed and external dependencies are checked. Future implementation belongs in Jobs Done; archive this repository only after those checks. No automatic deletion is authorized by this notice.
+> The original roadmap below is retained as historical design documentation. Its unimplemented features (visual editor, payments, publishing, PWA) are **not** being represented as shipped. The consolidation and archive language described the former standalone builder, not the current `ionoi-sites` repository. This repository now serves Miono.live and is not an archive candidate. Historical preview branches elsewhere are not evidence of a shipped product.
 >
 # ionoi-sites
 
