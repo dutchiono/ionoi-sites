@@ -5,6 +5,7 @@ on:
     paths:
       - 'site/**'
       - 'scripts/verify-static-site.py'
+      - 'scripts/static-release-manifest.py'
       - 'scripts/smoke-static-release.py'
       - 'scripts/verify-live-static-release.py'
       - '.github/workflows/static-site-contract.yml'
@@ -13,6 +14,7 @@ on:
     paths:
       - 'site/**'
       - 'scripts/verify-static-site.py'
+      - 'scripts/static-release-manifest.py'
       - 'scripts/smoke-static-release.py'
       - 'scripts/verify-live-static-release.py'
       - '.github/workflows/static-site-contract.yml'
@@ -39,12 +41,45 @@ jobs:
           git archive HEAD site/ | tar -x -C "$stage"
           python3 -B scripts/verify-static-site.py "$stage/site"
           python3 -B scripts/smoke-static-release.py "$stage/site"
+          receipt="$RUNNER_TEMP/miono-static-release-manifest.json"
+          pin=$(python3 -B scripts/static-release-manifest.py create --commit "$GITHUB_SHA" --stage "$stage/site" --manifest "$receipt")
+          compare="$stage/repeated.json"
+          python3 -B scripts/static-release-manifest.py create --commit "$GITHUB_SHA" --stage "$stage/site" --manifest "$compare"
+          cmp "$receipt" "$compare"
+          printf ' \n' >>"$compare"
+          if python3 -B scripts/static-release-manifest.py verify --commit "$GITHUB_SHA" --stage "$stage/site" --manifest "$compare" --sha256 "$pin" >"$stage/wrong-receipt" 2>&1; then
+            echo 'Expected tampered receipt rejection'; exit 1
+          fi
+          grep -F 'Manifest SHA-256 does not match approval pin' "$stage/wrong-receipt"
+          check=(python3 -B scripts/static-release-manifest.py verify --commit "$GITHUB_SHA" --stage "$stage/site" --manifest "$receipt" --sha256 "$pin")
+          "${check[@]}"
+          reject() {
+            local message=$1
+            if "${check[@]}" >"$stage/negative-manifest" 2>&1; then
+              echo "Expected receipt rejection: $message"; exit 1
+            fi
+            grep -F "$message" "$stage/negative-manifest"
+          }
+          cp "$stage/site/index.html" "$stage/original-index.html"
+          printf '\n<!-- synthetic tamper -->\n' >>"$stage/site/index.html"
+          reject 'Staged bytes differ'
+          mv "$stage/original-index.html" "$stage/site/index.html"
+          touch "$stage/site/extra-fixture.txt"
+          reject 'Unexpected staged file'
+          rm "$stage/site/extra-fixture.txt"
           mv "$stage/site/miono-site.css" "$stage/miono-site.css"
+          reject 'Missing staged file'
+          ln -s "$stage/miono-site.css" "$stage/site/miono-site.css"
+          reject 'Nonregular or linked stage file'
+          rm "$stage/site/miono-site.css"
           if python3 -B scripts/smoke-static-release.py "$stage/site" >"$stage/negative" 2>&1; then
             echo 'Expected missing served stylesheet rejection'; exit 1
           fi
           grep -F '404' "$stage/negative"
           mv "$stage/miono-site.css" "$stage/site/miono-site.css"
+          "${check[@]}"
+          printf 'Whole-site receipt SHA-256: `%s`\n' "$pin" >>"$GITHUB_STEP_SUMMARY"
+          printf 'Exact Git source commit: `%s`\n' "$GITHUB_SHA" >>"$GITHUB_STEP_SUMMARY"
           mkdir "$stage/site/control-feed"
           touch "$stage/site/control-feed/tasks.json"
           if python3 -B scripts/verify-static-site.py "$stage/site" >"$stage/negative" 2>&1; then
@@ -57,6 +92,14 @@ jobs:
             echo 'Expected broken link rejection'; exit 1
           fi
           grep -F 'broken target /bad-target-for-validator-fixture/' "$stage/negative"
+      - name: Retain the reviewed main whole-site manifest
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: miono-static-receipt-${{ github.sha }}
+          path: ${{ runner.temp }}/miono-static-release-manifest.json
+          if-no-files-found: error
+          retention-days: 14
       - name: Observe exact reviewed Miono bytes over public HTTPS
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         shell: bash
