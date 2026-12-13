@@ -69,7 +69,7 @@ jobs:
           expected=$(git rev-parse HEAD:site)
           previous=''
           while IFS= read -r rev; do
-            tree=$(git rev-parse "$rev:site" 2>/dev/null || true)
+            tree=$(git rev-parse --verify "$rev:site" 2>/dev/null || true)
             if [[ -n "$tree" && "$tree" != "$expected" ]]; then
               previous=$rev
               break
