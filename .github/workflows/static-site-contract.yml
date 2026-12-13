@@ -1,0 +1,45 @@
+name: Miono static site archive contract
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'site/**'
+      - 'scripts/verify-static-site.py'
+      - '.github/workflows/static-site-contract.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'site/**'
+      - 'scripts/verify-static-site.py'
+      - '.github/workflows/static-site-contract.yml'
+permissions:
+  contents: read
+jobs:
+  static-contract:
+    if: github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Validate only the tracked public release and check guard failures
+        shell: bash
+        run: |
+          set -euo pipefail
+          stage=$(mktemp -d)
+          trap 'rm -rf "$stage"' EXIT
+          git archive HEAD site/ | tar -x -C "$stage"
+          python3 -B scripts/verify-static-site.py "$stage/site"
+          mkdir "$stage/site/control-feed"
+          touch "$stage/site/control-feed/tasks.json"
+          if python3 -B scripts/verify-static-site.py "$stage/site" >"$stage/negative" 2>&1; then
+            echo 'Expected private path rejection'; exit 1
+          fi
+          grep -F 'control-feed: private or duplicate Trainer path' "$stage/negative"
+          rm -r "$stage/site/control-feed"
+          printf '<a href="/bad-target-for-validator-fixture/">synthetic</a>\n' >>"$stage/site/other/index.html"
+          if python3 -B scripts/verify-static-site.py "$stage/site" >"$stage/negative" 2>&1; then
+            echo 'Expected broken link rejection'; exit 1
+          fi
+          grep -F 'broken target /bad-target-for-validator-fixture/' "$stage/negative"
