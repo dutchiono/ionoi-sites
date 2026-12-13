@@ -96,6 +96,8 @@ class HttpsFixture(unittest.TestCase):
                 self.send_response(code)
                 if code == 302:
                     self.send_header("Location", "/")
+                # libcurl must see a complete response before the fixture closes TLS.
+                self.send_header("Content-Length", str(len(body)))
                 self.end_headers()
                 self.wfile.write(body)
 
