@@ -5,12 +5,14 @@ on:
     paths:
       - 'site/**'
       - 'scripts/verify-static-site.py'
+      - 'scripts/smoke-static-release.py'
       - '.github/workflows/static-site-contract.yml'
   push:
     branches: [main]
     paths:
       - 'site/**'
       - 'scripts/verify-static-site.py'
+      - 'scripts/smoke-static-release.py'
       - '.github/workflows/static-site-contract.yml'
 permissions:
   contents: read
@@ -20,7 +22,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 3
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           persist-credentials: false
       - name: Validate only the tracked public release and check guard failures
@@ -31,6 +33,13 @@ jobs:
           trap 'rm -rf "$stage"' EXIT
           git archive HEAD site/ | tar -x -C "$stage"
           python3 -B scripts/verify-static-site.py "$stage/site"
+          python3 -B scripts/smoke-static-release.py "$stage/site"
+          mv "$stage/site/miono-site.css" "$stage/miono-site.css"
+          if python3 -B scripts/smoke-static-release.py "$stage/site" >"$stage/negative" 2>&1; then
+            echo 'Expected missing served stylesheet rejection'; exit 1
+          fi
+          grep -F '404' "$stage/negative"
+          mv "$stage/miono-site.css" "$stage/site/miono-site.css"
           mkdir "$stage/site/control-feed"
           touch "$stage/site/control-feed/tasks.json"
           if python3 -B scripts/verify-static-site.py "$stage/site" >"$stage/negative" 2>&1; then
