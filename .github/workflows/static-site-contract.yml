@@ -26,6 +26,7 @@ jobs:
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
+          fetch-depth: 0
           persist-credentials: false
       - name: Verify HTTPS health gate on fixture origins only
         run: python3 -B scripts/verify-live-static-release.py --self-test
@@ -56,3 +57,29 @@ jobs:
             echo 'Expected broken link rejection'; exit 1
           fi
           grep -F 'broken target /bad-target-for-validator-fixture/' "$stage/negative"
+      - name: Observe exact reviewed Miono bytes over public HTTPS
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        shell: bash
+        run: |
+          set -euo pipefail
+          stage=$(mktemp -d)
+          trap 'rm -rf "$stage"' EXIT
+          mkdir -p "$stage/current"
+          git archive HEAD site/ | tar -x -C "$stage/current"
+          expected=$(git rev-parse HEAD:site)
+          previous=''
+          while IFS= read -r rev; do
+            tree=$(git rev-parse "$rev:site" 2>/dev/null || true)
+            if [[ -n "$tree" && "$tree" != "$expected" ]]; then
+              previous=$rev
+              break
+            fi
+          done < <(git log --first-parent --format=%H HEAD -- site/)
+          args=(--candidate "$stage/current/site" --public-receipt)
+          if [[ -n "$previous" ]]; then
+            mkdir -p "$stage/previous"
+            git archive "$previous" site/ | tar -x -C "$stage/previous"
+            args+=(--previous "$stage/previous/site")
+          fi
+          printf 'reviewed candidate %s, previous distinct site tree revision %s\n' "$GITHUB_SHA" "${previous:-none}"
+          python3 -B scripts/verify-live-static-release.py "${args[@]}"
