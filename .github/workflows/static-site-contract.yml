@@ -46,6 +46,11 @@ jobs:
           compare="$stage/repeated.json"
           python3 -B scripts/static-release-manifest.py create --commit "$GITHUB_SHA" --stage "$stage/site" --manifest "$compare"
           cmp "$receipt" "$compare"
+          printf ' \n' >>"$compare"
+          if python3 -B scripts/static-release-manifest.py verify --commit "$GITHUB_SHA" --stage "$stage/site" --manifest "$compare" --sha256 "$pin" >"$stage/wrong-receipt" 2>&1; then
+            echo 'Expected tampered receipt rejection'; exit 1
+          fi
+          grep -F 'Manifest SHA-256 does not match approval pin' "$stage/wrong-receipt"
           check=(python3 -B scripts/static-release-manifest.py verify --commit "$GITHUB_SHA" --stage "$stage/site" --manifest "$receipt" --sha256 "$pin")
           "${check[@]}"
           reject() {
