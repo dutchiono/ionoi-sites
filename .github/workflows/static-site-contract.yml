@@ -6,6 +6,7 @@ on:
       - 'site/**'
       - 'scripts/verify-static-site.py'
       - 'scripts/smoke-static-release.py'
+      - 'scripts/verify-live-static-release.py'
       - '.github/workflows/static-site-contract.yml'
   push:
     branches: [main]
@@ -13,6 +14,7 @@ on:
       - 'site/**'
       - 'scripts/verify-static-site.py'
       - 'scripts/smoke-static-release.py'
+      - 'scripts/verify-live-static-release.py'
       - '.github/workflows/static-site-contract.yml'
 permissions:
   contents: read
@@ -25,6 +27,8 @@ jobs:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           persist-credentials: false
+      - name: Verify HTTPS health gate on fixture origins only
+        run: python3 -B scripts/verify-live-static-release.py --self-test
       - name: Validate only the tracked public release and check guard failures
         shell: bash
         run: |
