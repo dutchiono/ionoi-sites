@@ -42,8 +42,7 @@ def fetch(route, *, address=None, port=443, certificate=None):
     return result.stdout[:-3]
 
 
-def verify(root, *, origin_address, public_address=None, public_port=443,
-           origin_port=443, certificate=None):
+def candidate_hashes(root):
     root = root.resolve(strict=True)
     hashes = {}
     # Only small, known public pages/styles. Never fetch the private feed or APK.
@@ -52,6 +51,25 @@ def verify(root, *, origin_address, public_address=None, public_port=443,
         if f.resolve(strict=True) != f or not f.is_file() or not 0 < f.stat().st_size <= 2097152:
             raise ValueError(f"invalid candidate file for {route}")
         hashes[route] = digest(f.read_bytes())
+    return hashes
+
+
+def reviewed_public_status(candidate, previous=None, *, address=None, port=443, certificate=None):
+    wanted = candidate_hashes(candidate)
+    old = candidate_hashes(previous) if previous is not None else None
+    served = {route: digest(fetch(route, address=address, port=port, certificate=certificate))
+              for route in wanted}
+    if served == wanted:
+        return "candidate", served
+    if old is not None and served == old:
+        return "previous-reviewed", served
+    mismatches = [route for route in wanted if served[route] != wanted[route]]
+    raise ValueError("public response matches neither complete reviewed tree: " + ", ".join(mismatches))
+
+
+def verify(root, *, origin_address, public_address=None, public_port=443,
+           origin_port=443, certificate=None):
+    hashes = candidate_hashes(root)
     for label, address, port in (("public", public_address, public_port),
                                  ("origin", origin_address, origin_port)):
         for route, expected in hashes.items():
@@ -136,23 +154,56 @@ class HttpsFixture(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "TLS or transport failed"):
             self.run_gate(trust=False)
 
+    def test_main_receipt_candidate(self):
+        result, _ = reviewed_public_status(self.root, address="127.0.0.1",
+                                           port=self.public, certificate=self.cert)
+        self.assertEqual(result, "candidate")
+
+    def test_main_receipt_previous_not_deployed_and_mixed_refused(self):
+        previous = self.root.parent / "previous"
+        previous.mkdir()
+        for route, (rel, _) in ROUTES.items():
+            p = previous / rel
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_bytes(("previous " + route).encode())
+            self.public_override[route] = (200, p.read_bytes())
+        args = dict(address="127.0.0.1", port=self.public, certificate=self.cert)
+        result, _ = reviewed_public_status(self.root, previous, **args)
+        self.assertEqual(result, "previous-reviewed")
+        self.public_override["/miono-site.css"] = self.outputs["/miono-site.css"]
+        with self.assertRaisesRegex(ValueError, "neither complete reviewed tree"):
+            reviewed_public_status(self.root, previous, **args)
+
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--self-test", action="store_true")
     parser.add_argument("--candidate", type=Path)
     parser.add_argument("--origin-ip")
+    parser.add_argument("--public-receipt", action="store_true")
+    parser.add_argument("--previous", type=Path)
     args = parser.parse_args()
     if args.self_test:
         result = unittest.TextTestRunner(verbosity=2).run(
             unittest.defaultTestLoader.loadTestsFromTestCase(HttpsFixture))
         raise SystemExit(0 if result.wasSuccessful() else 1)
-    if args.candidate is None or args.origin_ip is None:
-        parser.error("reviewed site directory and verified origin IP are required")
+    if args.candidate is None:
+        parser.error("reviewed site directory is required")
+    if args.public_receipt == bool(args.origin_ip):
+        parser.error("choose automatic public receipt or manual verified-origin parity")
+    if args.previous is not None and not args.public_receipt:
+        parser.error("previous reviewed tree applies only to public receipt")
     try:
-        routes = verify(args.candidate, origin_address=args.origin_ip)
+        if args.public_receipt:
+            state, routes = reviewed_public_status(args.candidate, args.previous)
+            if state == "candidate":
+                print("PUBLIC_RECEIPT=candidate: all reviewed route bytes observed over public HTTPS.")
+            else:
+                print("PUBLIC_RECEIPT=previous-reviewed: candidate bytes are not live.")
+        else:
+            routes = verify(args.candidate, origin_address=args.origin_ip)
+            print(f"HTTPS health gate passed: {len(routes)} reviewed routes match at public and origin.")
     except (OSError, ValueError, subprocess.SubprocessError) as error:
         parser.exit(1, f"HTTPS health gate failed: {error}\n")
-    print(f"HTTPS health gate passed: {len(routes)} reviewed routes match at public and origin.")
     for route, checksum in sorted(routes.items()):
         print(f"{checksum}  {route}")
