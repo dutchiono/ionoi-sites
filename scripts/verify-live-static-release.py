@@ -56,11 +56,11 @@ def candidate_hashes(root):
 
 def reviewed_public_status(candidate, previous=None, *, address=None, port=443, certificate=None):
     wanted = candidate_hashes(candidate)
-    old = candidate_hashes(previous) if previous is not None else None
     served = {route: digest(fetch(route, address=address, port=port, certificate=certificate))
               for route in wanted}
     if served == wanted:
         return "candidate", served
+    old = candidate_hashes(previous) if previous is not None else None
     if old is not None and served == old:
         return "previous-reviewed", served
     mismatches = [route for route in wanted if served[route] != wanted[route]]
