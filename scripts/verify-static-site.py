@@ -10,6 +10,12 @@ from urllib.parse import unquote, urljoin, urlsplit
 ORIGIN = "https://miono.live"
 CANONICAL = {"miono.live", "www.miono.live"}
 MAIN = ("index.html", "jobs-done/index.html", "projects/index.html", "control-hud/index.html")
+HOME_PROJECTS = {
+    "DeLoCo Training": "https://delocotraining.miono.live/",
+    "Control HUD": "/control-hud/",
+    "Mega Cruise": "https://mega-cruise.miono.live/",
+    "Good Ice Cream": "https://goodicecream.miono.live/",
+}
 PUBLIC_APK = re.compile(r"control-hud/control-hud-[0-9]+(?:\.[0-9]+)+\.apk\Z")
 PRIVATE_PATH = re.compile(r"(?:^|/)(?:control-feed|private-control|trainerdemo1|trainerjon|crm|"
                           r"owner[-_.][^/]*|miono-control[-_.][^/]*)"
@@ -23,11 +29,19 @@ class Document(HTMLParser):
         super().__init__(convert_charrefs=True)
         self.refs, self.ids, self.nav = [], set(), []
         self.in_main = False
+        self.card_tag, self.card_href, self.card_title = None, None, None
+        self.project_cards = []
         self.feed(source)
         self.close()
 
     def handle_starttag(self, tag, attrs):
         values = dict(attrs)
+        if tag in {"a", "article"} and "card" in values.get("class", "").split():
+            if self.card_tag:
+                raise ValueError("nested project cards")
+            self.card_tag, self.card_href = tag, values.get("href")
+        if tag == "h3" and self.card_tag:
+            self.card_title = []
         if tag == "nav" and values.get("aria-label") == "Main navigation":
             self.in_main = True
         if values.get("id"):
@@ -49,7 +63,16 @@ class Document(HTMLParser):
                 raise ValueError("invalid meta refresh")
             self.refs.append(match[1].strip(" '\""))
 
+    def handle_data(self, data):
+        if self.card_title is not None:
+            self.card_title.append(data)
+
     def handle_endtag(self, tag):
+        if tag == "h3" and self.card_title is not None:
+            self.project_cards.append((" ".join("".join(self.card_title).split()), self.card_href))
+            self.card_title = None
+        if tag == self.card_tag:
+            self.card_tag, self.card_href, self.card_title = None, None, None
         if tag == "nav":
             self.in_main = False
 
@@ -99,7 +122,18 @@ def validate(root):
             refs[name] = [a.strip(" '\"") for a in re.findall(r"url\(([^)]*)\)", css, re.I)
                           if not a.strip().startswith("data:")]
 
-    reference_nav = documents.get("index.html", Document("")).nav
+    home_doc = documents.get("index.html", Document(""))
+    for title, expected in HOME_PROJECTS.items():
+        destinations = [href for name, href in home_doc.project_cards if name == title]
+        if destinations != [expected]:
+            failures.append(f"Homepage {title} card must link directly to {expected}")
+    bookstore = [href for name, href in home_doc.project_cards if name == "Bookstore"]
+    if bookstore != [None]:
+        failures.append("Homepage Bookstore card must stay unlinked until it is hosted")
+    for title, href in home_doc.project_cards:
+        if href and (urlsplit(href).scheme == "mailto" or href.startswith("/jobs-done/")):
+            failures.append(f"Homepage project card cannot link to contact: {title}")
+    reference_nav = home_doc.nav
     if not reference_nav or reference_nav[:4] != ["/", "/jobs-done/", "/control-hud/", "/#family"]:
         failures.append("Homepage missing expected shared navigation")
     for name in MAIN:
